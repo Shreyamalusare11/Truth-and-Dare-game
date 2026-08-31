@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truth or Dare - Ultimate Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Fonts and Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+    <div class="theme-toggle" id="theme-toggle">
+        <i class="fas fa-sun"></i>
+    </div>
+
+    <div class="container" id="app-container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1 class="game-title">Truth <span class="highlight">or</span> Dare</h1>
+            <p class="subtitle">The Ultimate Party Game</p>
+            
+            <div class="card setup-card">
+                <h2>Add Players</h2>
+                <div class="input-group">
+                    <input type="text" id="player-input" placeholder="Enter player name" autocomplete="off" />
+                    <button id="add-player-btn" class="btn btn-primary"><i class="fas fa-plus"></i></button>
+                </div>
+                <div class="player-list-container">
+                    <ul id="player-list"></ul>
+                </div>
+                
+                <div class="settings-group">
+                    <label for="difficulty-select">Difficulty:</label>
+                    <select id="difficulty-select">
+                        <option value="mix">All Mixed</option>
+                        <option value="easy">Easy (Family Friendly)</option>
+                        <option value="medium">Medium (Spicy)</option>
+                        <option value="hard">Hard (Extreme)</option>
+                    </select>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="start-game-btn" class="btn btn-success btn-large" disabled>Start Game</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="header">
+                <button id="home-btn" class="btn btn-icon"><i class="fas fa-home"></i> Menu</button>
+                <div class="difficulty-badge" id="current-difficulty">Mixed</div>
+                <button id="leaderboard-btn" class="btn btn-icon"><i class="fas fa-trophy"></i> Scores</button>
+            </div>
+
+            <div class="turn-indicator">
+                <p>It's your turn!</p>
+                <h2 id="current-player-name" class="player-name-highlight">Player</h2>
+            </div>
+
+            <!-- Bottle Spinner Visual -->
+            <div class="selector-container">
+                <div class="bottle-container">
+                    <div id="players-circle" class="players-circle"></div>
+                    <div class="bottle" id="spin-bottle">
+                        <!-- We use an inline SVG for the bottle so it doesn't rely on external images that might break -->
+                        <svg viewBox="0 0 100 300" width="100%" height="100%">
+                            <defs>
+                                <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#10b981" />
+                                    <stop offset="100%" stop-color="#059669" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Bottle Shadow -->
+                            <path d="M 30 290 Q 50 305 70 290 L 75 120 Q 75 100 60 70 L 55 40 L 55 10 L 45 10 L 45 40 L 40 70 Q 25 100 25 120 Z" fill="rgba(0,0,0,0.2)"/>
+                            <!-- Bottle Body -->
+                            <path d="M 30 280 Q 50 295 70 280 L 75 110 Q 75 90 60 60 L 55 30 L 55 0 L 45 0 L 45 30 L 40 60 Q 25 90 25 110 Z" fill="url(#bottleGrad)" stroke="#047857" stroke-width="2"/>
+                            <!-- Bottle Highlight -->
+                            <path d="M 35 270 L 35 120 Q 35 95 45 70 L 48 30 L 48 5 L 50 5 L 50 30 L 47 70 Q 38 95 38 120 L 38 270 Z" fill="rgba(255,255,255,0.3)"/>
+                            <!-- Bottle Cap -->
+                            <rect x="42" y="0" width="16" height="15" fill="#f59e0b" rx="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <button id="spin-btn" class="btn btn-primary btn-spin">Spin the Bottle!</button>
+            </div>
+
+            <div class="choice-container hidden" id="choice-container">
+                <button id="btn-truth" class="btn btn-truth choice-btn">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>Truth</span>
+                </button>
+                <button id="btn-dare" class="btn btn-dare choice-btn">
+                    <i class="fas fa-bolt"></i>
+                    <span>Dare</span>
+                </button>
+            </div>
+            
+            <div class="controls-footer">
+                <button id="skip-turn-btn" class="btn btn-danger btn-sm hidden">Skip Turn (-1 pt)</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard Modal -->
+        <div class="modal-overlay" id="leaderboard-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-trophy"></i> Leaderboard</h2>
+                    <button class="close-btn" id="close-leaderboard">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <ul id="score-list" class="score-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Modal -->
+        <div class="modal-overlay" id="question-modal">
+            <div class="modal question-card">
+                <div class="modal-header">
+                    <h2 id="question-type-title" class="question-type">Truth</h2>
+                </div>
+                <div class="modal-body">
+                    <div id="question-text" class="question-text">Question goes here?</div>
+                    
+                    <div id="timer-container" class="timer-container hidden">
+                        <div class="timer-circle">
+                            <span id="timer-value">30</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-completed" class="btn btn-success"><i class="fas fa-check"></i> Completed (+1)</button>
+                    <button id="btn-failed" class="btn btn-danger"><i class="fas fa-times"></i> Forfeit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
